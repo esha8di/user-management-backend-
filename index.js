@@ -1,6 +1,8 @@
 const express = require('express');
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const cors = require('cors');
+require('dotenv').config()
+// console.log()
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -14,7 +16,7 @@ app.use(express.json());
 /* =======================
    MONGODB CONNECTION
 ======================= */
-const uri = "mongodb+srv://milestone10:v2RfONeA5iWJALkU@cluster0.e0fb9mn.mongodb.net/?appName=Cluster0";
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.e0fb9mn.mongodb.net/?appName=Cluster0`;
 
 const client = new MongoClient(uri, {
   serverApi: {
@@ -156,11 +158,19 @@ async function run() {
         email:emailfromfront
       };
 
-      const result=await bidsCollection.find(query).toArray();
+      const result=await bidsCollection.find(query).sort({bid_price:1}).toArray();
       console.log(result)
       res.send(result);
 
      
+    })
+
+    app.get('/productbids/:id', async(req,res)=>{
+      const id=req.params.id;
+      const query={p_id:id};
+      
+      const result = await bidsCollection.find(query).toArray();
+      res.send(result)
     })
 
     /* =======================
